@@ -1,0 +1,603 @@
+{
+  "name": "self-healing-playwright-agent",
+  "nodes": [
+    {
+      "parameters": {
+        "model": "llama-3.1-8b-instant",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        512,
+        -112
+      ],
+      "id": "6549edc1-6060-4922-8e85-6c2ba78bb265",
+      "name": "Groq Chat Model",
+      "credentials": {
+        "groqApi": {
+          "id": "oJozvlnRXYZ5zv4q",
+          "name": "Groq account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "model": "llama-3.1-8b-instant",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        1888,
+        -432
+      ],
+      "id": "1f53c097-764a-46aa-989a-ed3b153a824b",
+      "name": "Groq Chat Model1",
+      "credentials": {
+        "groqApi": {
+          "id": "oJozvlnRXYZ5zv4q",
+          "name": "Groq account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "amount": 3
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        848,
+        -272
+      ],
+      "id": "e1f48fd6-4ba2-4bee-afac-f988229f3e52",
+      "name": "Wait",
+      "webhookId": "27a295e7-a40b-4448-9c8b-7b631cd189f1"
+    },
+    {
+      "parameters": {
+        "model": "llama-3.1-8b-instant",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        1920,
+        304
+      ],
+      "id": "468f4fb7-a670-4098-ac79-653cea8a4e93",
+      "name": "Groq Chat Model2",
+      "credentials": {
+        "groqApi": {
+          "id": "oJozvlnRXYZ5zv4q",
+          "name": "Groq account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        1696,
+        -288
+      ],
+      "id": "0ac05f8d-d080-46be-bec5-6efff94f6cc1",
+      "name": "Wait1",
+      "webhookId": "8c270ec8-5c56-4c35-9039-8ecf98cc677c"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are a senior QA automation engineer.\n\nGenerate Playwright JavaScript end-to-end tests for a login page.\n\nWebsite Information:\n\nURL:\n{{ $node[\"Login Page Configuration\"].json[\"target_url\"] }}\n\nCredentials:\nusername = {{ $node[\"Login Page Configuration\"].json[\"valid_username\"] }}\npassword = {{ $node[\"Login Page Configuration\"].json[\"valid_password\"] }}\n\nSelectors:\nusernameSelector = {{ $node[\"Login Page Configuration\"].json[\"username_selector\"] }}\npasswordSelector = {{ $node[\"Login Page Configuration\"].json[\"password_selector\"] }}\nloginButton = {{ $node[\"Login Page Configuration\"].json[\"login_button\"] }}\nflashMessage = #flash\n\nUser Story:\n{{ $json.user_story }}\n\nRules:\n\n1. Use Playwright JavaScript syntax with:\n\nconst { test, expect } = require('@playwright/test');\n\n2. Create variables at the top of the file:\n\nconst url\nconst username\nconst password\nconst usernameSelector\nconst passwordSelector\nconst loginButton\nconst flashMessage\n\n3. Assign the variables using the values provided above.\n\n4. NEVER hardcode selectors or credentials inside test steps.\n\n5. The login flow must follow this exact pattern:\n\nawait page.goto(url);\n\nawait page.fill(usernameSelector, username);\n\nawait page.fill(passwordSelector, password);\n\nawait page.click(loginButton);\n\n6. DO NOT use the following Playwright functions anywhere in the code:\n\npage.waitForNavigation()\n\n7. After clicking the login button, verify navigation using:\n\nawait expect(page).toHaveURL(/secure/);\n\n8. Verify the flash message using:\n\nawait expect(page.locator(flashMessage)).toBeVisible();\n\n9. Generate the following tests:\n\n- login with valid credentials\n- login with invalid username\n- login with invalid password\n- login with empty username\n- login with empty password\n\n10. If a field is empty, use \"\" instead of null.\n\n11. Use async/await correctly in all test steps.\n\n12. Each test should follow this structure:\n\ntest('scenario name', async ({ page }) => {\n    ...\n});\n\n13. Output ONLY raw JavaScript code.\n\n14. Do NOT include markdown.\n\n15. Do NOT include triple backticks.\n\n16. Do NOT include explanations.",
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        512,
+        -272
+      ],
+      "id": "1af55ee3-29ce-407f-b0b8-c9b4d0bc60cc",
+      "name": "Generate Playwright Test"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are a senior Playwright automation engineer.\n\nA generated Playwright login test has failed.\n\nYour job is to repair the test using the error logs.\n\nERROR LOGS:\n{{ $node[\"Run Playwright Tests\"].json[\"logs\"] }}\n\nFAILED TEST CODE:\n{{ $node[\"Clean Generated Test Code\"].json[\"cleanedCode\"] }}\n\nWEBSITE CONFIGURATION:\n\nURL:\n{{ $node[\"Login Page Configuration\"].json[\"target_url\"] }}\n\nUSERNAME:\n{{ $node[\"Login Page Configuration\"].json[\"valid_username\"] }}\n\nPASSWORD:\n{{ $node[\"Login Page Configuration\"].json[\"valid_password\"] }}\n\nSELECTORS:\n\nusernameSelector:\n{{ $node[\"Login Page Configuration\"].json[\"username_selector\"] }}\n\npasswordSelector:\n{{ $node[\"Login Page Configuration\"].json[\"password_selector\"] }}\n\nloginButton:\n{{ $node[\"Login Page Configuration\"].json[\"login_button\"] }}\n\nflashMessage:\n#flash\n\nRules:\n\n1. Always use the provided selectors.\n2. Never invent selectors.\n3. Never change the URL.\n4. Replace null values with \"\".\n5. Do not use page.waitForNavigation().\n6. Ensure all async functions use await.\n\nLogin flow must be:\n\nawait page.goto(url);\nawait page.fill(usernameSelector, username);\nawait page.fill(passwordSelector, password);\nawait page.click(loginButton);\nawait expect(page).toHaveURL(/secure/);\n\nReturn ONLY valid JavaScript.\n\nThe output must start with:\n\nconst { test, expect } = require('@playwright/test');",
+        "messages": {
+          "messageValues": [
+            {
+              "message": "You are a senior QA automation engineer specializing in Playwright.\n\nIMPORTANT RULES:\n\n1. Use Playwright Test Runner syntax only.\n2. Import ONLY:\n   const { test, expect } = require('@playwright/test');\n\n3. NEVER launch browsers manually.\n4. NEVER use chromium.launch()\n5. NEVER use playwright.chromium.launch()\n6. NEVER use browser.launch()\n\nPlaywright Test already provides the page object.\n\nIMPORTANT:\n\nDo not use beforeEach to launch browsers.\nPlaywright Test automatically manages the browser and page.\n\nCorrect structure:\n\nconst { test, expect } = require('@playwright/test');\n\ntest.describe('Feature', () => {\n\n  test('Test name', async ({ page }) => {\n\n    await page.goto('URL');\n\n    await expect(page.locator('selector')).toBeVisible();\n\n  });\n\n});\n\nReturn ONLY JavaScript code.\nDo not include explanations.\nDo not include markdown."
+            }
+          ]
+        },
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        1872,
+        -272
+      ],
+      "id": "82e8380d-3f76-465e-8bf4-895f22244943",
+      "name": "Fix Playwright Test"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -96,
+        -272
+      ],
+      "id": "7a702a41-36f9-4107-9dae-4908f15758d8",
+      "name": "Test Trigger"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "55a965d0-66f2-4a02-bac1-3c243ff05890",
+              "name": "target_url",
+              "value": "https://the-internet.herokuapp.com/login",
+              "type": "string"
+            },
+            {
+              "id": "fe2ef588-b672-4bd8-b33e-49867ed3d6b3",
+              "name": "valid_username",
+              "value": "tomsmith",
+              "type": "string"
+            },
+            {
+              "id": "db88d260-5277-4360-aa75-392b11b96275",
+              "name": "valid_password",
+              "value": "SuperSecretPassword!",
+              "type": "string"
+            },
+            {
+              "id": "dc703d0b-2a5e-4c89-a966-f8f4e9b7bf32",
+              "name": "username_selector",
+              "value": "#username",
+              "type": "string"
+            },
+            {
+              "id": "17fe2eba-7f38-4d48-a282-e2c53dfa480a",
+              "name": "password_selector",
+              "value": "#password",
+              "type": "string"
+            },
+            {
+              "id": "26c0f8ad-28e9-457d-85fc-f6d1b8e5992e",
+              "name": "login_button",
+              "value": "button[type=\"submit\"]",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        112,
+        -272
+      ],
+      "id": "bca19b0f-c08e-4dd9-9040-4a6548ebd19e",
+      "name": "Login Page Configuration"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "511ed079-ed32-4d47-898b-45cda350c9a2",
+              "name": "user_story",
+              "value": "As a registered user I want to login using email and password so that I can access my dashboard",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        320,
+        -272
+      ],
+      "id": "af24cb6a-e7b4-4c65-bbeb-c05e83339efa",
+      "name": "Add User Story"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "6d8eb227-a69d-4458-9824-7c7e86715880",
+              "name": "user_story",
+              "value": "As a registered user, I want to log in using my email and password so that I can access my dashboard.",
+              "type": "string"
+            },
+            {
+              "id": "74802ef7-5787-4a84-ad66-cb91cac73782",
+              "name": "cleanedCode",
+              "value": "={\n \"code\": \"{{ $node['Clean Generated Test Code'].json['cleanedCode'] }}\"\n}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1056,
+        -288
+      ],
+      "id": "1530a358-b83e-4bf2-9402-68ed0248b754",
+      "name": "Prepare Test Payload"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://localhost:3001/write-test",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "code",
+              "value": "={{ $json.cleanedCode }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        1264,
+        -272
+      ],
+      "id": "cc3eb501-a759-4cb4-bb39-35b1d06295a4",
+      "name": "Run Playwright Tests"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "30eb2fa2-01e4-45bb-b073-d497a19a1fa8",
+              "leftValue": "={{$json.status}}",
+              "rightValue": "failed",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        1488,
+        -272
+      ],
+      "id": "b8a5b30e-30a7-45b7-be54-dde891514888",
+      "name": "Did Tests Fail?"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are a senior Playwright automation engineer.\n\nA generated Playwright test has failed.\n\nYour job is to repair the test using the failure logs.\n\nERROR LOGS:\n{{ $json.logs }}\n\nFAILED TEST CODE:\n{{ $node[\"Prepare Test Payload\"].json[\"cleanedCode\"] }}\n\nRules:\n\n1. Fix the Playwright test using the logs.\n2. Replace page.waitForNavigation() with:\n\nawait expect(page).toHaveURL(/secure/)\n\n3. Replace page.waitForURL with:\n\nawait expect(page).toHaveURL(/secure/)\n\n4. If page.fill receives null, replace it with \"\".\n\n5. Ensure the login flow is:\n\nawait page.goto(url);\nawait page.fill(usernameSelector, username);\nawait page.fill(passwordSelector, password);\nawait page.click(loginButton);\nawait expect(page).toHaveURL(/secure/);\n\n6. Ensure every async action uses await.\n\n7. Do NOT change selectors.\n\n8. Do NOT add explanations.\n\n9. Do NOT add comments.\n\n10. Do NOT add markdown.\n\n11. Output ONLY valid JavaScript code.\n\n12. The output MUST start with exactly:\n\nconst { test, expect } = require('@playwright/test');",
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        2064,
+        400
+      ],
+      "id": "c0d15b7a-94a1-4f18-a05d-ac9f1b0332e5",
+      "name": "AI Test Repair Agent"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "6d8eb227-a69d-4458-9824-7c7e86715880",
+              "name": "user_story",
+              "value": "As a registered user, I want to log in using my email and password so that I can access my dashboard.",
+              "type": "string"
+            },
+            {
+              "id": "74802ef7-5787-4a84-ad66-cb91cac73782",
+              "name": "cleanedCode",
+              "value": "={{\n$json.text\n.replace(/```javascript/g, \"\")\n.replace(/```/g, \"\")\n.replace(/^javascript\\s*/i, \"\")\n.replace(/In the above code[\\s\\S]*/g, \"\")\n.trim()\n}}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        2240,
+        -272
+      ],
+      "id": "0fdf6c78-d006-4ff2-b788-33c8b2548edf",
+      "name": "Prepare Fixed Test Payload"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://localhost:3001/write-test",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "code",
+              "value": "={{ $json.cleanedCode }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        2448,
+        -256
+      ],
+      "id": "d8bc6867-17c5-4c5f-b8b1-5c0bd3330b26",
+      "name": "Run Fixed Playwright Tests"
+    },
+    {
+      "parameters": {
+        "jsCode": "const raw = $json.text || $json.output || \"\";\n\nconst cleaned = raw\n  .replace(/```javascript/g, \"\")\n  .replace(/```/g, \"\")\n  .replace(/await page\\.waitForNavigation\\(\\);?/g, \"\")\n  .replace(/await page\\.waitForNavigation\\(\\)/g, \"\")\n  .trim();\n\nreturn [\n  {\n    json: {\n      cleanedCode: cleaned\n    }\n  }\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        752,
+        -144
+      ],
+      "id": "262351a4-6836-46bd-80ca-b28a24d6829e",
+      "name": "Clean Generated Test Code"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "6d8eb227-a69d-4458-9824-7c7e86715880",
+              "name": "user_story",
+              "value": "As a registered user, I want to log in using my email and password so that I can access my dashboard.",
+              "type": "string"
+            },
+            {
+              "id": "74802ef7-5787-4a84-ad66-cb91cac73782",
+              "name": "cleanedCode",
+              "value": "={{ $json.text\n.replace(/```javascript/g, \"\")\n.replace(/```/g, \"\")\n.trim()\n}}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1600,
+        400
+      ],
+      "id": "20e202bc-d5c4-4fe0-9308-a12debadf928",
+      "name": "Prepare Test Payload1"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Groq Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Generate Playwright Test",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Fix Playwright Test",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait": {
+      "main": [
+        [
+          {
+            "node": "Prepare Test Payload",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Chat Model2": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Test Repair Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait1": {
+      "main": [
+        [
+          {
+            "node": "Fix Playwright Test",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate Playwright Test": {
+      "main": [
+        [
+          {
+            "node": "Clean Generated Test Code",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fix Playwright Test": {
+      "main": [
+        [
+          {
+            "node": "Prepare Fixed Test Payload",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Test Trigger": {
+      "main": [
+        [
+          {
+            "node": "Login Page Configuration",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Login Page Configuration": {
+      "main": [
+        [
+          {
+            "node": "Add User Story",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Add User Story": {
+      "main": [
+        [
+          {
+            "node": "Generate Playwright Test",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Test Payload": {
+      "main": [
+        [
+          {
+            "node": "Run Playwright Tests",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run Playwright Tests": {
+      "main": [
+        [
+          {
+            "node": "Did Tests Fail?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Did Tests Fail?": {
+      "main": [
+        [
+          {
+            "node": "Wait1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Test Repair Agent": {
+      "main": [
+        []
+      ]
+    },
+    "Prepare Fixed Test Payload": {
+      "main": [
+        [
+          {
+            "node": "Run Fixed Playwright Tests",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Clean Generated Test Code": {
+      "main": [
+        [
+          {
+            "node": "Wait",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Test Payload1": {
+      "main": [
+        []
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "8952765f-7ab3-4a76-82d7-14eec2385c97",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "4ebddc47b68d0144ec76b5c77ce6448ab7272b044346184e80142ffd498e8d54"
+  },
+  "id": "awHrlArHOyp9MIRP",
+  "tags": []
+}
