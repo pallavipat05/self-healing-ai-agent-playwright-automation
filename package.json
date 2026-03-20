@@ -1,0 +1,13 @@
+{
+  "name": "ai-playwright-test-agent",
+  "version": "1.0.0",
+  "description": "AI Playwright self-healing automation agent",
+  "main": "runner/playwright-runner.js",
+  "scripts": {
+    "test": "playwright test"
+  },
+  "dependencies": {
+    "express": "^4.18.2",
+    "playwright": "^1.42.0"
+  }
+}
